@@ -1,18 +1,12 @@
 (() => {
+  const consent = window.CookieConsent;
+  if (!consent) return;
+
   const pixelId = '2358199994938969';
-  const preferenceKey = 'reverse-marketing-consent';
-  const panel = document.getElementById('marketing-consent');
-  let preference;
-  let trackingInitialized = false;
-  let settingsButton = null;
+  let analyticsEnabled = false;
+  let marketingEnabled = false;
 
-  function enableTracking() {
-    if (trackingInitialized) {
-      window.fbq('consent', 'grant');
-      window.posthog.opt_in_capturing({ captureEventName: false });
-      return;
-    }
-
+  function loadMetaPixel() {
     /* Meta Pixel base code */
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -25,49 +19,79 @@
     window.fbq('set', 'autoConfig', false, pixelId);
     window.fbq('init', pixelId);
     window.fbq('track', 'PageView');
-    window.loadPostHogPageViews();
-    trackingInitialized = true;
   }
 
-  try {
-    preference = localStorage.getItem(preferenceKey);
-  } catch {
-    // Consent can still be managed for the current page if storage is blocked.
-  }
+  function syncBanner() {
+    const analytics = consent.acceptedCategory('analytics');
+    const marketing = consent.acceptedCategory('marketing');
 
-  if (preference === 'accepted') enableTracking();
-  if (preference !== 'accepted' && preference !== 'declined') panel.hidden = false;
-
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-cookie-settings]');
-    if (!button) return;
-    settingsButton = button;
-    panel.hidden = false;
-    panel.querySelector('button').focus();
-  });
-
-  panel.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-
-    const choice = button.value;
-    if (choice !== preference) {
-      if (choice === 'accepted') {
-        enableTracking();
-      } else if (trackingInitialized) {
-        window.fbq('consent', 'revoke');
-        window.posthog.opt_out_capturing();
-      }
-
-      preference = choice;
-      try {
-        localStorage.setItem(preferenceKey, choice);
-      } catch {
-        // The choice still applies to the current page.
-      }
+    if (analytics !== analyticsEnabled) {
+      if (!analytics) window.posthog.opt_out_capturing();
+      else if (window.posthog) window.posthog.opt_in_capturing({ captureEventName: false });
+      else window.loadPostHogPageViews();
+      analyticsEnabled = analytics;
     }
 
-    panel.hidden = true;
-    if (settingsButton) settingsButton.focus();
+    if (marketing !== marketingEnabled) {
+      if (!marketing) window.fbq('consent', 'revoke');
+      else if (window.fbq) window.fbq('consent', 'grant');
+      else loadMetaPixel();
+      marketingEnabled = marketing;
+    }
+  }
+
+  // Bar and preferences from GxG Landings Engine's ReVerse profile.
+  consent.run({
+    cookie: { name: 'reverse_read_only_consent', domain: '' },
+    guiOptions: {
+      consentModal: { layout: 'bar inline', position: 'bottom', equalWeightButtons: true, flipButtons: false },
+      preferencesModal: { layout: 'box', equalWeightButtons: true, flipButtons: false },
+    },
+    disablePageInteraction: false,
+    categories: {
+      necessary: { enabled: true, readOnly: true },
+      analytics: {},
+      marketing: { autoClear: { cookies: [{ name: /^_fb[pc]$/ }] } },
+    },
+    onConsent: syncBanner,
+    onChange: syncBanner,
+    language: {
+      default: 'en',
+      translations: {
+        en: {
+          consentModal: {
+            title: 'We use cookies',
+            description: 'We use analytics and marketing cookies only with your consent. You can change your choice at any time in “Cookie settings”.',
+            acceptAllBtn: 'Accept all',
+            acceptNecessaryBtn: 'Reject all',
+            showPreferencesBtn: 'Manage preferences',
+          },
+          preferencesModal: {
+            title: 'Cookie preferences',
+            acceptAllBtn: 'Accept all',
+            acceptNecessaryBtn: 'Reject all',
+            savePreferencesBtn: 'Save preferences',
+            closeIconLabel: 'Close',
+            sections: [
+              { title: 'Strictly necessary', description: 'Stores your cookie choice in this browser.', linkedCategory: 'necessary' },
+              { title: 'Analytics', description: 'Counts page visits with PostHog on EU servers.', linkedCategory: 'analytics' },
+              {
+                title: 'Marketing',
+                description: 'Measures our ads with Meta Pixel. Meta receives the page visit, page address, IP address and browser details. Meta may link them to your Facebook or Instagram account.',
+                linkedCategory: 'marketing',
+              },
+              {
+                title: 'Change or withdraw',
+                description: 'Use “Cookie settings” at the bottom of the page at any time. Read our <a class="cc__link" href="/cookies">Cookies Policy</a>.',
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-cookie-settings]')) consent.showPreferences();
   });
 })();

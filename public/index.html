@@ -5,6 +5,40 @@
 <meta name="facebook-domain-verification" content="as0ts70rsyy7yp2cg2kelmg2s6qjn2" />
 <title>re:verse — Take money admin off your plate</title>
 <script src="assets/asset11.js"></script>
+<link rel="stylesheet" href="assets/vendor/cookieconsent/cookieconsent.css">
+<style>
+  #cc-main {
+    --cc-font-family: 'Geist', system-ui, sans-serif;
+    --cc-bg: #070C10;
+    --cc-primary-color: #E8EEF2;
+    --cc-secondary-color: #E8EEF2;
+    --cc-btn-primary-bg: #E8EEF2;
+    --cc-btn-primary-color: #070C10;
+    --cc-btn-primary-border-color: #E8EEF2;
+    --cc-btn-primary-hover-bg: #070C10;
+    --cc-btn-primary-hover-color: #E8EEF2;
+    --cc-btn-primary-hover-border-color: #E8EEF2;
+    --cc-btn-secondary-bg: #E8EEF2;
+    --cc-btn-secondary-color: #070C10;
+    --cc-btn-secondary-border-color: #E8EEF2;
+    --cc-btn-secondary-hover-bg: #070C10;
+    --cc-btn-secondary-hover-color: #E8EEF2;
+    --cc-btn-secondary-hover-border-color: #E8EEF2;
+    --cc-btn-border-radius: 100px;
+    --cc-separator-border-color: #E8EEF233;
+    --cc-toggle-on-bg: #E8EEF2;
+    --cc-toggle-on-knob-bg: #070C10;
+    --cc-cookie-category-block-bg: #070C10;
+    --cc-cookie-category-block-hover-bg: #070C10;
+    --cc-cookie-category-block-border: #E8EEF233;
+    --cc-footer-bg: #070C10;
+    --cc-footer-color: #E8EEF2;
+    --cc-footer-border-color: #E8EEF233;
+    --cc-link-color: #E8EEF2;
+  }
+  #cc-main .cm--bar { border-top: 1px solid #E8EEF233; }
+</style>
+<script defer src="assets/vendor/cookieconsent/cookieconsent.umd.js"></script>
 <script defer src="assets/analytics-consent.js"></script>
 <script>
   function loadPostHogPageViews() {
@@ -645,13 +679,6 @@ a:hover{color:#ffffff;}
 
 </x-dc>
 
-<aside id="marketing-consent" aria-label="Advertising cookies" hidden style="position:fixed;bottom:16px;right:16px;left:auto;z-index:1000;box-sizing:border-box;width:min(410px,calc(100% - 32px));padding:20px;border:1px solid #49565E;border-radius:16px;background:#11181E;color:#E8EEF2;font:15px/1.5 'Geist',system-ui,sans-serif;box-shadow:0 8px 32px #0007;">
-  <p style="margin:0 0 14px;">Allow Meta Pixel and PostHog to measure page visits and ad performance? You can change your choice anytime in Cookie settings. <a href="/cookies" style="color:#C5E2F2;">Cookies Policy</a>.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;">
-    <button type="button" value="declined" style="font:inherit;color:inherit;background:transparent;border:1px solid #8B9CA6;border-radius:24px;padding:6px 14px;cursor:pointer;">Decline</button>
-    <button type="button" value="accepted" style="font:inherit;color:inherit;background:transparent;border:1px solid #8B9CA6;border-radius:24px;padding:6px 14px;cursor:pointer;">Allow</button>
-  </div>
-</aside>
 <script type="text/x-dc" data-dc-script="" data-props="{&quot;heroMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;heroGlow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hero&quot;}}">
 class Component extends DCLogic {
   state = { soundOn: false, heroFormOpen: false, closeFormOpen: false, heroEmail: '', closeEmail: '', heroDone: false, closeDone: false, vw: (typeof window !== 'undefined' && window.innerWidth) || 1440 };
